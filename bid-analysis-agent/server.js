@@ -30,6 +30,25 @@ const CHAITIN_PRODUCTS = [
       漏洞虚拟修补: { value: "支持0day漏洞虚拟补丁", numeric: null },
       威胁情报: { value: "集成长亭威胁情报中心", numeric: null },
       硬件尺寸: { value: "2U机架式", numeric: null },
+      设备高度: { value: "2U", numeric: 2 },
+      千兆电口: { value: "≥8个", numeric: 8 },
+      万兆光口: { value: "≥4个", numeric: 4 },
+      系统内存: { value: "32GB", numeric: 32 },
+      硬盘: { value: "SSD 480GB", numeric: 480 },
+      路由协议: { value: "静态路由/策略路由/RIP/OSPF/BGP", numeric: null },
+      NAT支持: { value: "NAT44/NAT46/NAT64/NAT66,ALG穿透", numeric: null },
+      应用识别: { value: "≥9000种应用识别", numeric: 9000 },
+      流量控制: { value: "基于IP/用户/应用/时间的流量控制", numeric: null },
+      访问控制: { value: "五元组+应用+域名+时间维度", numeric: null },
+      病毒防御: { value: "支持HTTP/FTP/SMTP/POP3/IMAP/SMB等协议病毒防御", numeric: null },
+      杀毒白名单: { value: "支持MD5和URL白名单排除", numeric: null },
+      云威胁情报: { value: "全球30+pop节点实时检测拦截", numeric: 30 },
+      未知威胁探测: { value: "5min内全网设备下发", numeric: 5 },
+      管理方式: { value: "Web/串口/SSH管理", numeric: null },
+      入侵防御: { value: "≥15000种漏洞规则", numeric: 15000 },
+      DDoS防护: { value: "支持SYN Flood/HTTP Flood等", numeric: null },
+      VPN支持: { value: "IPsec VPN/SSL VPN", numeric: null },
+      负载均衡: { value: "支持多专线负载均衡", numeric: null },
     },
     certifications: ["CCRC", "等保三级", "ISO27001"],
     documentation: { index: "产品规格书P1-P8", url: "" },
@@ -886,6 +905,88 @@ function detectSecurityParamType(value) {
 }
 
 // ─── 产品匹配（长亭产品库） ───
+
+// 关键词映射：招标文本中出现的关键词 → 可能对应的产品参数名
+const KW_TO_PARAM = {
+  '设备高度': ['设备高度','硬件尺寸'], '硬件参数': ['千兆电口','万兆光口','系统内存','硬盘','网络接口'],
+  '千兆电口': ['千兆电口','网络接口'], '万兆光口': ['万兆光口','网络接口'],
+  '系统内存': ['系统内存'], 'SSD': ['硬盘'], '硬盘': ['硬盘'],
+  '吞吐量': ['网络吞吐量','HTTP吞吐量','HTTPS吞吐量'], '网络层': ['网络吞吐量'], '应用层': ['HTTP吞吐量'],
+  '并发': ['并发连接数'], '并发连接': ['并发连接数'],
+  '新建': ['新建连接数'], '新建连接': ['新建连接数'],
+  '性能指标': ['网络吞吐量','并发连接数','新建连接数'],
+  '部署': ['部署模式'], '路由模式': ['部署模式'], '透明模式': ['部署模式'], '旁路': ['部署模式'],
+  '路由协议': ['路由协议'], '静态路由': ['路由协议'], '策略路由': ['路由协议'],
+  'RIP': ['路由协议'], 'OSPF': ['路由协议'], 'BGP': ['路由协议'],
+  'NAT': ['NAT支持'], '地址转换': ['NAT支持'], 'ALG': ['NAT支持'],
+  'IPv6': ['IPv6支持'], 'IPv4': ['IPv6支持'], '双栈': ['IPv6支持'],
+  '应用识别': ['应用识别'], '应用控制': ['应用识别'], '9000': ['应用识别'],
+  '流量控制': ['流量控制'], '带宽': ['流量控制','网络吞吐量'],
+  '访问控制': ['访问控制'], '五元组': ['访问控制'], '安全策略': ['访问控制'],
+  '双机': ['高可用'], '主备': ['高可用'], '集群': ['高可用'], '双活': ['高可用'], '高可用': ['高可用'], '冗余': ['高可用','电源'],
+  '病毒防御': ['病毒防御'], '防病毒': ['病毒防御'], '杀毒': ['杀毒白名单','病毒防御'], '白名单': ['杀毒白名单'],
+  '威胁情报': ['威胁情报','云威胁情报'], '云威胁情报': ['云威胁情报'],
+  '未知威胁': ['未知威胁探测'], '5min': ['未知威胁探测'],
+  '入侵防御': ['入侵防御','攻击检测率'], '漏洞规则': ['入侵防御'], '攻击检测': ['攻击检测率'], '攻击行为': ['入侵防御'],
+  'DDoS': ['DDoS防护'], 'IPsec': ['VPN支持'], 'VPN': ['VPN支持'],
+  '负载均衡': ['负载均衡'], '均衡': ['负载均衡'],
+  '管理': ['管理方式'], '串口': ['管理方式'], 'SSH': ['管理方式'], 'SNMP': ['管理方式'],
+  '电源': ['电源'], '热插拔': ['电源'], '冗余电源': ['电源'],
+  'CPU': ['CPU信创要求'], '芯片': ['CPU信创要求'],
+  '保修': ['保修服务'], '维保': ['保修服务'], '质保': ['保修服务'],
+  '授权': ['合规认证'], '证书': ['合规认证'], '型号核准': ['合规认证'],
+  '服务': ['保修服务','服务响应能力'],
+};
+
+function tokenizeChinese(text) {
+  const cleaned = text.replace(/[（）()「」【】《》""''\s\-_\/\.\,，、：:；;。！？\?\!]/g, ' ');
+  // 提取2-6字的连续中文片段和英文/数字词
+  const tokens = [];
+  const cnChunks = cleaned.match(/[\u4e00-\u9fff]{2,6}/g) || [];
+  const enChunks = cleaned.match(/[a-zA-Z0-9]{2,}/g) || [];
+  tokens.push(...cnChunks, ...enChunks.map(t => t.toUpperCase()));
+  return tokens;
+}
+
+function enhancedSimilarity(tenderParam, productParamKey, tenderReq) {
+  const tenderText = tenderParam.name + ' ' + tenderReq;
+
+  // 1) 关键词映射匹配（越长的关键词越精确，优先级越高）
+  let bestKwScore = 0;
+  for (const [kw, targets] of Object.entries(KW_TO_PARAM)) {
+    if (tenderText.includes(kw) && targets.includes(productParamKey)) {
+      const kwScore = 0.85 + (kw.length * kw.length) / 200;
+      if (kwScore > bestKwScore) bestKwScore = kwScore;
+    }
+  }
+  if (bestKwScore > 0) return bestKwScore;
+
+  // 2) 相互包含匹配
+  const np = productParamKey.replace(/[★▲△\s]/g, '');
+  const nn = tenderParam.name.replace(/[★▲△\s]/g, '');
+  if (np === nn) return 0.95;
+  if (np.includes(nn) || nn.includes(np)) return 0.85;
+
+  // 3) Token级Jaccard（中文2-6字分词 vs 英文数字分词）
+  const tA = tokenizeChinese(tenderParam.name + ' ' + tenderReq);
+  const tB = tokenizeChinese(productParamKey);
+  if (tA.length === 0 || tB.length === 0) return 0;
+  const setA = new Set(tA), setB = new Set(tB);
+  const inter = new Set([...setA].filter(x => setB.has(x)));
+  const union = new Set([...setA, ...setB]);
+  const tokenSim = union.size > 0 ? inter.size / union.size : 0;
+  if (tokenSim > 0) return tokenSim;
+
+  // 4) 字符级Jaccard兜底
+  const ca = nn.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '');
+  const cb = np.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '');
+  if (ca.length < 2 || cb.length < 2) return 0;
+  const csA = new Set(ca.split('')), csB = new Set(cb.split(''));
+  const cInter = new Set([...csA].filter(x => csB.has(x)));
+  const cUnion = new Set([...csA, ...csB]);
+  return cUnion.size > 0 ? cInter.size / cUnion.size : 0;
+}
+
 function matchChaitinProducts(tenderParams, detectedTypes) {
   const isSecurityBid = detectedTypes.length > 0 ||
     tenderParams.some(p => /WAF|防火墙|漏洞|安全|检测|防护|蜜罐|日志|态势/i.test(p.name + p.requirement));
@@ -897,7 +998,8 @@ function matchChaitinProducts(tenderParams, detectedTypes) {
     for (const product of CHAITIN_PRODUCTS) {
       const paramKeys = Object.keys(product.params);
       for (const key of paramKeys) {
-        const score = similarityScore(tender.name, key);
+        // 同时匹配参数名和参数值
+        const score = enhancedSimilarity(tender, key, tender.requirement);
         if (score > bestScore) {
           bestScore = score;
           bestMatch = { product, paramKey: key, paramValue: product.params[key] };
@@ -907,19 +1009,15 @@ function matchChaitinProducts(tenderParams, detectedTypes) {
 
     const matchedProducts = new Set();
     for (const product of CHAITIN_PRODUCTS) {
-      if (similarityScore(tender.name, product.category) > 0.3 ||
-          similarityScore(tender.name, product.productLine) > 0.3) {
-        matchedProducts.add(product.productLine + ' ' + product.model);
-      }
       for (const key of Object.keys(product.params)) {
-        if (similarityScore(tender.name, key) > 0.35) {
+        if (enhancedSimilarity(tender, key, tender.requirement) > 0.15) {
           matchedProducts.add(product.productLine + ' ' + product.model);
           break;
         }
       }
     }
 
-    if (bestMatch && bestScore > 0.25) {
+    if (bestMatch && bestScore > 0.15) {
       const product = bestMatch.product;
       const deviation = determineSecurityDeviation(tender, bestMatch.paramValue);
       return {
@@ -980,18 +1078,6 @@ function findProductsByCategory(tender) {
   }
   const unique = [...new Set(lines)];
   return CHAITIN_PRODUCTS.filter(p => unique.includes(p.productLine));
-}
-
-function similarityScore(a, b) {
-  const na = a.toLowerCase().replace(/[（）()\s\-_\/\.\,，、：:]/g, '');
-  const nb = b.toLowerCase().replace(/[（）()\s\-_\/\.\,，、：:]/g, '');
-  if (na === nb) return 1.0;
-  if (na.includes(nb) || nb.includes(na)) return 0.9;
-  const setA = new Set(na.split(''));
-  const setB = new Set(nb.split(''));
-  const intersection = new Set([...setA].filter(x => setB.has(x)));
-  const union = new Set([...setA, ...setB]);
-  return union.size > 0 ? intersection.size / union.size : 0;
 }
 
 function determineSecurityDeviation(tender, productParam) {
