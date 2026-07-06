@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投标参数智能分析智能体 - Bid Analysis Agent</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">MonkeyCode AI Agent</div>
+      <h1>长亭投标参数智能分析智能体</h1>
+      <p class="hero-subtitle">基于长亭科技全栈安全产品线，AI驱动的招标文件智能化分析引擎</p>
+      <div class="hero-cta">
+        <span class="version">v1.0.0</span>
+        <span class="tag">企业级</span>
+        <span class="tag">全自动化</span>
+        <span class="tag">AI驱动</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="architecture-mini" id="heroArch"></div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#demo">在线演示</a>
+      <a href="#overview">产品概述</a>
+      <a href="#features">核心功能</a>
+      <a href="#architecture">技术架构</a>
+      <a href="#workflow">核心流程</a>
+      <a href="#metrics">能力指标</a>
+      <a href="#scenarios">应用场景</a>
+    </div>
+  </nav>
+
+  <!-- 在线演示 -->
+  <section id="demo" class="section demo-section">
+    <h2>在线演示</h2>
+    <p class="section-desc">上传招标文件，即刻体验智能化投标分析全流程</p>
+
+    <div class="demo-container">
+      <div class="demo-upload-area" id="uploadArea">
+        <div class="upload-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="16" y="6" width="16" height="28" rx="2" stroke="#1a73e8" stroke-width="2"/><path d="M20 20l4-4 4 4M24 16v14" stroke="#1a73e8" stroke-width="2" stroke-linecap="round"/><path d="M12 34v4a2 2 0 002 2h20a2 2 0 002-2v-4" stroke="#94a3b8" stroke-width="2"/></svg>
+        </div>
+        <p class="upload-title">拖拽招标文件到此处或点击上传</p>
+        <p class="upload-hint">支持 PDF、Word、TXT 格式，最大 50MB</p>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt" hidden>
+        <button class="upload-btn" id="uploadBtn">选择文件</button>
+      </div>
+
+      <div class="demo-status" id="demoStatus" style="display:none">
+        <div class="status-spinner"></div>
+        <p id="statusText">正在分析招标文件...</p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="demo-error" id="demoError" style="display:none"></div>
+
+      <div class="demo-results" id="demoResults" style="display:none">
+        <div class="result-header">
+          <h3 id="resultTitle">分析结果</h3>
+          <span class="result-decision" id="resultDecision"></span>
+        </div>
+
+        <div class="result-summary" id="resultSummary"></div>
+
+        <div class="result-tabs">
+          <button class="rtab-btn active" data-rtab="comparison">参数偏离表</button>
+          <button class="rtab-btn" data-rtab="scores">得分明细</button>
+          <button class="rtab-btn" data-rtab="risks">风险清单</button>
+          <button class="rtab-btn" data-rtab="clauses">实质性条款</button>
+        </div>
+
+        <div class="rtab-content active" id="rtab-comparison">
+          <div class="rtable-wrap" id="comparisonTable"></div>
+        </div>
+        <div class="rtab-content" id="rtab-scores">
+          <div class="rtable-wrap" id="scoresTable"></div>
+        </div>
+        <div class="rtab-content" id="rtab-risks">
+          <div class="rtable-wrap" id="risksTable"></div>
+        </div>
+        <div class="rtab-content" id="rtab-clauses">
+          <div class="rtable-wrap" id="clausesTable"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- 产品概述 -->
+    <section id="overview" class="section">
+      <h2>产品概述</h2>
+      <div class="overview-grid">
+        <div class="overview-card">
+          <div class="card-icon icon-positioning"></div>
+          <h3>智能体定位</h3>
+          <p>投标参数智能分析智能体是基于长亭MonkeyCode平台构建的专业化AI智能体，以企业自有产品技术参数库和公司统一知识库为双重基准数据源，打造具备自主任务规划、多工具协同调度、知识库联动分析能力的智能化投标分析引擎。</p>
+        </div>
+        <div class="overview-card">
+          <div class="card-icon icon-value"></div>
+          <h3>核心业务价值</h3>
+          <ul>
+            <li>将传统分步式投标核查升级为自主决策的AI智能体能力</li>
+            <li>大幅压缩投标前期评估周期，从数天缩短至分钟级</li>
+            <li>从技术层面杜绝实质性条款漏判、参数错配、信息缺失</li>
+            <li>降低废标风险，提升投标研判专业性与效率</li>
+          </ul>
+        </div>
+        <div class="overview-card">
+          <div class="card-icon icon-scene"></div>
+          <h3>应用场景</h3>
+          <ul>
+            <li>政企信息化项目投标立项评估</li>
+            <li>招标文件技术参数符合性快速核查</li>
+            <li>投标文件参数响应优化与偏离表生成</li>
+            <li>项目投标可行性前置研判</li>
+          </ul>
+        </div>
+        <div class="overview-card">
+          <div class="card-icon icon-advantage"></div>
+          <h3>核心优势</h3>
+          <ul>
+            <li><strong>全流程自动化</strong>：上传即分析，无需人工分步操作</li>
+            <li><strong>智能决策</strong>：自主拆解执行路径，动态适配场景</li>
+            <li><strong>双重数据源</strong>：产品参数库 + 知识库联动校验</li>
+            <li><strong>风险前置</strong>：废标级风险实时预警，不等全流程结束</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心功能展示 -->
+    <section id="features" class="section section-alt">
+      <h2>核心功能展示</h2>
+      <p class="section-desc">四大功能模块协同联动，实现全流程智能化投标分析</p>
+
+      <div class="feature-tabs">
+        <button class="tab-btn active" data-tab="tab-core">智能体核心中枢</button>
+        <button class="tab-btn" data-tab="tab-tools">业务工具集</button>
+        <button class="tab-btn" data-tab="tab-kb">知识库联动</button>
+        <button class="tab-btn" data-tab="tab-interact">交互与管理</button>
+      </div>
+
+      <!-- 核心中枢 -->
+      <div class="tab-content active" id="tab-core">
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4>自主任务规划引擎</h4>
+            <p>接收招标文件后自主拆解标准化执行链路：文档解析→参数提取→产品匹配→知识库校验→符合性比对→得分计算→风险分析→报告生成。支持动态流程自适应调整与复杂定制化指令拆解。</p>
+            <div class="flow-mini" id="flowPlanning"></div>
+          </div>
+          <div class="feature-item">
+            <h4>多工具与接口统一调度</h4>
+            <p>统一纳管全部业务工具及知识库API接口，支持按需调用、顺序执行、并行调度，实现全流程无人值守联动。内置多级失败重试机制，自动调整参数完成重试。</p>
+          </div>
+          <div class="feature-item">
+            <h4>双层记忆迭代系统</h4>
+            <p><strong>短期会话记忆</strong>：留存当前项目全量分析数据，用户修正后自动刷新后续链路。<br><strong>长期业务记忆</strong>：持久化存储历史项目数据，同类项目自动复用最优匹配。</p>
+          </div>
+          <div class="feature-item">
+            <h4>异常处理与主动交互</h4>
+            <p>自动识别文档解析失败、参数匹配度过低、产品型号不明确等异常场景，主动发起定向信息询问。高危风险实时预警推送，无需等待全流程执行完毕。</p>
+          </div>
+          <div class="feature-item">
+            <h4>结果自校验与反思优化</h4>
+            <p>全流程完成后自主开展完整性校验，核查未匹配参数、未覆盖评分项、关键条款遗漏，自动补跑对应分析环节，迭代优化至完整准确。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 业务工具集 -->
+      <div class="tab-content" id="tab-tools">
+        <div class="tool-cards">
+          <div class="tool-card">
+            <div class="tool-header">
+              <span class="tool-num">01</span>
+              <h4>招标文件智能解析</h4>
+            </div>
+            <p>多格式兼容解析（PDF/Word/扫描件OCR），结构化精准提取技术参数、评分细则、资格门槛、实质性条款，完整保留表格层级与从属关系。</p>
+            <div class="tool-tags">
+              <span>PDF解析</span><span>Word解析</span><span>OCR识别</span><span>表格识别</span>
+            </div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-header">
+              <span class="tool-num">02</span>
+              <h4>参数符合性比对</h4>
+            </div>
+            <p>基于向量相似度算法实现智能语义匹配，参数匹配准确率>90%。全类型参数判定（数值/枚举/布尔/功能/资质），四类偏离结果自动分类，标准化偏离表一键生成。</p>
+            <div class="tool-tags">
+              <span>语义匹配</span><span>偏离判定</span><span>风险分级</span><span>偏离表生成</span>
+            </div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-header">
+              <span class="tool-num">03</span>
+              <h4>技术得分估算</h4>
+            </div>
+            <p>全场景打分规则适配（定量/定性/加分/扣分/一票否决），全自动精准算分，每项得分全程可溯源。智能识别可优化得分项，输出针对性提升方案。</p>
+            <div class="tool-tags">
+              <span>自动算分</span><span>得分溯源</span><span>敏感度分析</span><span>提升建议</span>
+            </div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-header">
+              <span class="tool-num">04</span>
+              <h4>投标分析与报告</h4>
+            </div>
+            <p>综合风险等级、预估得分、资质符合性、知识库合规校验输出三级决策结论。全景多维分析，落地化优化建议，支持Word/PDF多格式报告一键导出。</p>
+            <div class="tool-tags">
+              <span>智能决策</span><span>风险清单</span><span>优化建议</span><span>报告导出</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 知识库联动 -->
+      <div class="tab-content" id="tab-kb">
+        <div class="kb-section">
+          <div class="kb-diagram">
+            <div class="kb-node agent-node">投标智能体</div>
+            <div class="kb-arrow"></div>
+            <div class="kb-node api-node">知识库API接口</div>
+            <div class="kb-arrow"></div>
+            <div class="kb-node data-node">企业知识库</div>
+          </div>
+          <div class="kb-features">
+            <div class="kb-feature">
+              <h4>参数合规联动校验</h4>
+              <p>针对招标资质要求、技术服务要求、项目经验要求，自动检索知识库对应合规词条、标准方案、资质模板，校验投标响应合规性。</p>
+            </div>
+            <div class="kb-feature">
+              <h4>历史案例智能复用</h4>
+              <p>基于当前招标项目场景，智能匹配知识库内同类投标项目、技术方案、应答模板，为参数响应、投标文案优化提供参考。</p>
+            </div>
+            <div class="kb-feature">
+              <h4>缺漏信息主动补全</h4>
+              <p>检测到产品参数库无法覆盖的招标要求时，自动检索知识库补充参考信息，无对应信息时主动标记信息缺漏风险并提醒用户补充。</p>
+            </div>
+            <div class="kb-feature">
+              <h4>结果联动输出</h4>
+              <p>所有知识库调用结果、合规依据、参考案例全部溯源留存，同步展示在分析报告与偏离表中，新增「知识库合规佐证」字段。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 交互与管理 -->
+      <div class="tab-content" id="tab-interact">
+        <div class="interact-grid">
+          <div class="interact-item">
+            <h4>自然语言对话式交互</h4>
+            <p>全程支持自然语言交互，通过对话方式发起分析、查询进度、修正参数、追问细节，智能体实时响应。</p>
+          </div>
+          <div class="interact-item">
+            <h4>历史项目全量管理</h4>
+            <p>自动留存全部投标分析项目记录，支持项目回溯、结果查看、参数复用、流程复刻，大幅提升复用效率。</p>
+          </div>
+          <div class="interact-item">
+            <h4>多模态展示适配</h4>
+            <p>适配MonkeyCode平台原生交互逻辑，支持表格、数据卡片、文件下载、风险预警弹窗、进度可视化等多种展示形式。</p>
+          </div>
+          <div class="interact-item">
+            <h4>权限与数据隔离</h4>
+            <p>多用户并行使用，参数库数据、项目分析数据、知识库调用记录完全隔离，满足企业数据安全与权限管理要求。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 技术架构 -->
+    <section id="architecture" class="section">
+      <h2>技术架构</h2>
+      <p class="section-desc">模块化、工具化架构，支持快速扩展新能力</p>
+      <div class="arch-diagram">
+        <div class="arch-layer arch-layer-interact">
+          <h5>交互层</h5>
+          <div class="arch-items">
+            <span>自然语言对话</span>
+            <span>多模态展示</span>
+            <span>项目管理</span>
+            <span>权限隔离</span>
+          </div>
+        </div>
+        <div class="arch-arrow-down"></div>
+        <div class="arch-layer arch-layer-core">
+          <h5>智能体核心中枢</h5>
+          <div class="arch-items">
+            <span>任务规划引擎</span>
+            <span>工具调度器</span>
+            <span>双层记忆系统</span>
+            <span>异常处理器</span>
+            <span>结果自校验</span>
+          </div>
+        </div>
+        <div class="arch-arrow-down"></div>
+        <div class="arch-layer arch-layer-tools">
+          <h5>业务工具集</h5>
+          <div class="arch-items">
+            <span>文档解析</span>
+            <span>参数比对</span>
+            <span>得分估算</span>
+            <span>风险分析</span>
+            <span>报告生成</span>
+          </div>
+        </div>
+        <div class="arch-arrow-down"></div>
+        <div class="arch-layer arch-layer-data">
+          <h5>数据与集成层</h5>
+          <div class="arch-items">
+            <span>产品参数库</span>
+            <span>知识库API</span>
+            <span>长期记忆存储</span>
+            <span>会话缓存</span>
+            <span>审计日志</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心流程 -->
+    <section id="workflow" class="section section-alt">
+      <h2>核心流程演示</h2>
+      <p class="section-desc">招标文件上传到报告输出的全流程自动化执行</p>
+      <div class="workflow-container">
+        <div class="workflow-steps">
+          <div class="wf-step">
+            <div class="wf-step-num">1</div>
+            <div class="wf-step-content">
+              <h5>上传招标文件</h5>
+              <p>支持PDF/Word/扫描件</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">2</div>
+            <div class="wf-step-content">
+              <h5>文档智能解析</h5>
+              <p>OCR识别+结构化提取</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">3</div>
+            <div class="wf-step-content">
+              <h5>参数提取与匹配</h5>
+              <p>语义匹配产品参数库</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">4</div>
+            <div class="wf-step-content">
+              <h5>知识库联动校验</h5>
+              <p>合规/案例/资质检索</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">5</div>
+            <div class="wf-step-content">
+              <h5>符合性比对</h5>
+              <p>偏离判定+风险分级</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">6</div>
+            <div class="wf-step-content">
+              <h5>得分估算</h5>
+              <p>逐项精准算分+溯源</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">7</div>
+            <div class="wf-step-content">
+              <h5>风险分析</h5>
+              <p>废标风险实时预警</p>
+            </div>
+          </div>
+          <div class="wf-connector"></div>
+          <div class="wf-step">
+            <div class="wf-step-num">8</div>
+            <div class="wf-step-content">
+              <h5>报告输出</h5>
+              <p>决策结论+优化建议</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 能力指标 -->
+    <section id="metrics" class="section">
+      <h2>能力优势与指标</h2>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value">&le;5<span class="metric-unit">分钟</span></div>
+          <div class="metric-label">全流程分析耗时</div>
+          <div class="metric-desc">200页标准招标文件从解析到报告输出</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">&ge;90<span class="metric-unit">%</span></div>
+          <div class="metric-label">参数匹配准确率</div>
+          <div class="metric-desc">基于向量相似度的智能语义匹配</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">&ge;99<span class="metric-unit">%</span></div>
+          <div class="metric-label">工具调用成功率</div>
+          <div class="metric-desc">多级重试+全场景异常兜底机制</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">8<span class="metric-unit">类</span></div>
+          <div class="metric-label">异常场景覆盖</div>
+          <div class="metric-desc">解析失败/匹配度低/型号不明/信息缺失等全覆盖</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">5<span class="metric-unit">大工具</span></div>
+          <div class="metric-label">内置业务工具</div>
+          <div class="metric-desc">文档解析/参数比对/打分/风险/报告</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">3<span class="metric-unit">级决策</span></div>
+          <div class="metric-label">投标决策分级</div>
+          <div class="metric-desc">建议投标/谨慎投标/不建议投标</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 应用场景 -->
+    <section id="scenarios" class="section section-alt">
+      <h2>应用价值场景</h2>
+      <div class="scenario-grid">
+        <div class="scenario-card">
+          <h4>投标立项评估</h4>
+          <p>招标准备阶段，快速评估项目技术匹配度与可行性，辅助投标决策。综合得分预估、风险识别、资质复核，输出三级决策结论与详细依据。</p>
+        </div>
+        <div class="scenario-card">
+          <h4>风险前置排查</h4>
+          <p>在投标文件编制前完成全维度风险扫描：实质性条款负偏离、资质门槛不满足、得分短板、知识库合规支撑缺失，提前规避废标风险。</p>
+        </div>
+        <div class="scenario-card">
+          <h4>参数应答优化</h4>
+          <p>自动生成标准化参数偏离表，精准定位可优化参数项，结合知识库合规内容与历史案例，输出针对性参数响应优化建议与文案参考。</p>
+        </div>
+        <div class="scenario-card">
+          <h4>项目可行性研判</h4>
+          <p>融合产品参数库、知识库合规信息、历史项目数据，生成全景多维投标可行性分析，包含优势项清单、竞品适配评估、报价策略参考。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <p>投标参数智能分析智能体 &copy; 2026 | 基于 MonkeyCode AI 平台构建</p>
+      <p class="footer-sub">模块化架构 · 全流程自动化 · 智能决策驱动 · 企业级安全合规</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

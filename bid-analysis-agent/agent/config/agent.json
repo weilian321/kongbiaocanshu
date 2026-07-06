@@ -1,0 +1,85 @@
+{
+  "name": "bid-analysis-agent",
+  "version": "1.0.0",
+  "displayName": "投标参数智能分析智能体",
+  "description": "基于企业自有产品技术参数库和公司统一知识库，实现招标文件全流程自动化分析的智能投标分析引擎",
+  "author": "MonkeyCode AI",
+  "type": "agent",
+  "platform": "monkeycode",
+  "entryPoint": "agent/index.ts",
+  "capabilities": [
+    "document_parsing",
+    "parameter_extraction",
+    "intelligent_comparison",
+    "scoring_estimation",
+    "risk_analysis",
+    "report_generation",
+    "knowledge_base_integration",
+    "natural_language_interaction"
+  ],
+  "tools": [
+    {
+      "name": "document_parser",
+      "description": "多格式招标文件智能解析工具，支持PDF/Word/扫描件OCR解析",
+      "module": "./tools/document-parser"
+    },
+    {
+      "name": "param_comparator",
+      "description": "参数符合性比对工具，基于向量相似度的智能语义匹配",
+      "module": "./tools/param-comparator"
+    },
+    {
+      "name": "score_estimator",
+      "description": "技术得分估算工具，全场景打分规则适配与精准算分",
+      "module": "./tools/score-estimator"
+    },
+    {
+      "name": "risk_analyzer",
+      "description": "风险识别与分级管控工具",
+      "module": "./tools/risk-analyzer"
+    },
+    {
+      "name": "report_generator",
+      "description": "投标分析与多格式报告生成工具",
+      "module": "./tools/report-generator"
+    },
+    {
+      "name": "knowledge_base",
+      "description": "公司知识库API对接与联动分析工具",
+      "module": "./integrations/knowledge-base"
+    }
+  ],
+  "ui": {
+    "components": ["table", "datacard", "filedownload", "riskalert", "progressbar"],
+    "theme": "professional",
+    "language": "zh-CN"
+  },
+  "memory": {
+    "shortTerm": {
+      "maxSessions": 50,
+      "cacheTimeoutMinutes": 30
+    },
+    "longTerm": {
+      "storagePath": "./data/long-term-memory.json",
+      "autoSaveIntervalMinutes": 5
+    }
+  },
+  "knowledgeBase": {
+    "apiEndpoint": "",
+    "timeout": 30000,
+    "retryCount": 3,
+    "retryDelay": 1000,
+    "maxRequestRate": 10
+  },
+  "performance": {
+    "maxDocumentPages": 200,
+    "maxProcessingTimeMs": 300000,
+    "maxConcurrentTools": 3
+  },
+  "security": {
+    "dataStorage": "local",
+    "encryptSensitiveData": true,
+    "auditLogEnabled": true,
+    "userDataIsolation": true
+  }
+}
