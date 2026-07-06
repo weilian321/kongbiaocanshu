@@ -302,6 +302,76 @@ function isValidParamText(text) {
 }
 
 // ─── 参数提取（安全产品专用·章节感知版） ───
+// ── 表格格式预处理：将序号/指标项/技术参数分行格式转为key:value行 ──
+function preprocessBidTable(text) {
+  // 检测是否含序号+指标项+技术参数的表格格式
+  if (!/序号/.test(text.substring(0, 200)) || !/指标项/.test(text) || !/技术参数/.test(text)) return text;
+
+  const lines = text.split('\n');
+  const out = [];
+  let curName = '', curVals = [], inBody = false;
+
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (!t) continue;
+
+    // 跳过标题行和表头
+    if (/^(防火墙|网关|交换机|路由器|服务器|序号|指标项|技术参数|是否需)/.test(t)) continue;
+
+    // 行号开始新条目
+    if (/^\d{1,2}$/.test(t)) {
+      if (curName && curVals.length) emitTableRow(out, curName, curVals);
+      curName = ''; curVals = []; inBody = true;
+      continue;
+    }
+    if (!inBody) continue;
+
+    // 首个非数字行 = 指标项名称，后续 = 技术参数值
+    if (!curName) {
+      curName = t;
+    } else {
+      curVals.push(t);
+    }
+  }
+  if (curName && curVals.length) emitTableRow(out, curName, curVals);
+
+  return out.join('\n');
+}
+
+function emitTableRow(out, name, vals) {
+  const marker = name.match(/[★▲△]/)?.[0] || '';
+  const cleanName = name.replace(/[★▲△]/g, '').trim();
+  if (!cleanName) return;
+
+  const isCategoryRow = !marker && vals.some(v => /[★▲△]/.test(v));
+
+  if (isCategoryRow) {
+    // 分类行（如"基础功能"）内含多个★子项，用冒号分隔以便后续策略1匹配
+    for (const v of vals) {
+      const subMarker = v.match(/[★▲△]/)?.[0] || '';
+      const cleanV = v.replace(/[★▲△]/g, '').trim();
+      if (cleanV.length < 3) continue;
+      out.push(`${subMarker}${cleanName}: ${cleanV}`);
+    }
+    return;
+  }
+
+  // 合并所有值行
+  const merged = vals.join('；');
+
+  // 按分号拆分子参数（如"千兆电口≥6；万兆光口≥2"）
+  const semicolonParts = merged.split(/[；;]/).filter(p => p.trim().length > 2);
+  if (semicolonParts.length >= 2) {
+    for (const p of semicolonParts) {
+      const clean = p.trim().replace(/[。.。]$/, '');
+      if (clean.length < 3) continue;
+      out.push(`${marker}${cleanName}: ${clean}`);
+    }
+  } else {
+    out.push(`${marker}${cleanName}: ${merged.replace(/[。.]$/,'')}`);
+  }
+}
+
 function parseSecurityTender(rawText) {
   const params = [];
   const scoringRules = [];
@@ -311,8 +381,11 @@ function parseSecurityTender(rawText) {
   // ── 第一步：定位技术需求章节 ──
   const techText = extractTechnicalSection(rawText);
 
+  // ── 第一步B：表格格式预处理（序号+指标项+技术参数分行排列） ──
+  const preprocessed = preprocessBidTable(techText);
+
   // ── 第二步：从技术章节提取参数 ──
-  extractParamsFromSection(techText, params, substantialClauses);
+  extractParamsFromSection(preprocessed, params, substantialClauses);
 
   // ── 全局仍可提取资质和评分规则（不限于技术章节） ──
   const allLines = rawText.split(/\n/).filter(l => l.trim().length > 2);

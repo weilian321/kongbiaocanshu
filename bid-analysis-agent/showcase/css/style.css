@@ -518,6 +518,21 @@ footer {
 .result-decision.cautious { background: #fef3c7; color: #92400e; }
 .result-decision.not_recommend { background: #fee2e2; color: #991b1b; }
 
+.reset-btn {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: auto;
+}
+
+.reset-btn:hover { background: var(--primary); color: #fff; }
+
 .result-summary {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px; margin-bottom: 24px;

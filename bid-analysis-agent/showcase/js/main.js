@@ -156,6 +156,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (fileInput.files.length > 0) uploadFile(fileInput.files[0]);
   });
 
+  const resetBtn = document.getElementById('resetBtn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      demoResults.style.display = 'none';
+      demoError.style.display = 'none';
+      demoStatus.style.display = 'none';
+      uploadArea.style.display = 'block';
+      fileInput.value = '';
+    });
+  }
+
   async function uploadFile(file) {
     const validExts = /\.(pdf|docx?|txt)$/i;
     if (!validExts.test(file.name)) {
